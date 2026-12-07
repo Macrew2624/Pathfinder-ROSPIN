@@ -51,7 +51,7 @@ py -m route_planning `
 ## View the route on the terrain
 
 From the project root, run the interactive example with the endpoints in
-`data/road_endpoints.geojson`.
+`route_planning/input/road_endpoints.geojson`.
 
 ```powershell
 py -m route_planning.test

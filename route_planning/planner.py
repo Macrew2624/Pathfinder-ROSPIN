@@ -20,9 +20,9 @@ from .strategies.registry import available_strategies
 
 
 def plan_route(
-        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo30.tif",
+        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo90.tif",
         sentinel2_path: Path | str = PROJECT_ROOT / "data" / "sentinel2_l2a.tif",
-        endpoints_path: Path | str = PROJECT_ROOT / "data" / "road_endpoints.geojson",
+        endpoints_path: Path | str = PROJECT_ROOT / "route_planning" / "input" / "road_endpoints.geojson",
         output_path: Path | str = PROJECT_ROOT / "route_planning" / "output" / "planned_route.geojson",
         strategy_name: str = "astar",
         config: PlanningConfig | None = None,
@@ -40,7 +40,7 @@ def plan_route(
 
 def plan_route_from_endpoints(
         start_lonlat, end_lonlat,
-        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo30.tif",
+        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo90.tif",
         sentinel2_path: Path | str = PROJECT_ROOT / "data" / "sentinel2_l2a.tif",
         output_path: Path | str = PROJECT_ROOT / "route_planning" / "output" / "planned_route.geojson",
         strategy_name: str = "astar",

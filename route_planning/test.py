@@ -18,7 +18,7 @@ from rasterio.transform import xy
 from route_planning import PlanningConfig, RouteResult
 from route_planning.planner import PROJECT_ROOT, plan_route_from_endpoints
 
-DEFAULT_ENDPOINTS_PATH = PROJECT_ROOT / "data" / "road_endpoints.geojson"
+DEFAULT_ENDPOINTS_PATH = PROJECT_ROOT / "route_planning" / "input" / "road_endpoints.geojson"
 DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "route_planning" / "output" / "planned_route.geojson"
 
 DEFAULT_SCL_COLORS: dict[int, str] = {
@@ -45,7 +45,7 @@ def run_planning_test(
         route_color: str = "#ff00ff",
         sampling_stride: int = 10,
         route_elevation_offset_m: float = 0.0,
-        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo30.tif",
+        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo90.tif",
         sentinel2_path: Path | str = PROJECT_ROOT / "data" / "sentinel2_l2a.tif",
         output_path: Path | str = DEFAULT_OUTPUT_PATH,
         config: PlanningConfig | None = None,

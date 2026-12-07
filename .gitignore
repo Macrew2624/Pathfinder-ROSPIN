@@ -3,4 +3,5 @@
 !.env.example
 data/
 route_planning/output/
+route_planning/input/road_endpoints.geojson
 __pycache__/
