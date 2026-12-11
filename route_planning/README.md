@@ -13,7 +13,8 @@ implementations such as ACO can be registered independently.
   default slope cost weight is 3. This biases the route toward gentler terrain
   while preserving a positive minimum cost for A*.
 - `pyastar2d` runs an 8-connected A* search. The output is a GeoJSON LineString
-  in WGS84, with route length and relative weighted cost in its properties.
+  in WGS84, with route length, relative weighted cost, elevation summary, and
+  per-cell DEM/SCL profile samples in its properties.
 
 The slope limit applies to the terrain gradient estimated from neighboring DEM
 cells. A 10-degree slope corresponds to a 17.6% grade. Individual route steps
@@ -51,7 +52,7 @@ py -m route_planning `
 ## View the route on the terrain
 
 From the project root, run the interactive example with the endpoints in
-`data/road_endpoints.geojson`.
+`route_planning/input/road_endpoints.geojson`.
 
 ```powershell
 py -m route_planning.test

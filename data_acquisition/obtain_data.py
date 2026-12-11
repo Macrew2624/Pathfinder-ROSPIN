@@ -59,7 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--cloud-cover", type=float, default=30,
                         help="Maximum Sentinel-2 cloud cover percentage (default: 30).")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "data",
-                        help="Output directory (default: project-root/data).")
+                        help="Raster output directory (default: project-root/data).")
+    parser.add_argument("--endpoints-output", type=Path,
+                        default=PROJECT_ROOT / "route_planning" / "input" / "road_endpoints.geojson",
+                        help="Endpoint GeoJSON path (default: route_planning/input/road_endpoints.geojson).")
     parser.add_argument("--env-file", type=Path, default=PROJECT_ROOT / ".env.local",
                         help="Credentials file (default: project-root/.env.local).")
     return parser
@@ -141,13 +144,23 @@ def request_raster(
         data_filter["acquisitionMode"] = "IW"
         data_filter["polarization"] = "DV"
     if collection == "dem":
-        data_filter["demInstance"] = "COPERNICUS_30"
+        data_filter["demInstance"] = "COPERNICUS_90"
+
+    data_source: dict[str, object] = {"type": collection, "dataFilter": data_filter}
+    if collection == "dem":
+        # The 90 m source is commonly requested on a finer output grid. Bilinear
+        # interpolation avoids nearest-neighbour stair steps becoming false,
+        # steep barriers in the route planner's slope mask.
+        data_source["processing"] = {
+            "upsampling": "BILINEAR",
+            "downsampling": "BILINEAR",
+        }
 
     request_body = {
         "input": {
             "bounds": {"bbox": [min_x, min_y, max_x, max_y],
                        "properties": {"crs": f"http://www.opengis.net/def/crs/EPSG/0/{epsg}"}},
-            "data": [{"type": collection, "dataFilter": data_filter}],
+            "data": [data_source],
         },
         "output": {"width": width, "height": height,
                    "responses": [{"identifier": "default", "format": {"type": "image/tiff"}}]},
@@ -191,11 +204,13 @@ class DataAcquisition:
             resolution: float = 10,
             cloud_cover: float = 30,
             output: Path | str = PROJECT_ROOT / "data",
+            endpoints_output: Path | str = PROJECT_ROOT / "route_planning" / "input" / "road_endpoints.geojson",
     ) -> dict[str, Path]:
         """Download rasters for WGS84 ``bbox`` and save the requested route endpoints.
 
         Returns a mapping from ``sentinel2``, ``sentinel1``, ``dem``, and
-        ``road_endpoints`` to the paths written on disk.
+        ``road_endpoints`` to their output paths. Raster files go under
+        ``output``; endpoint GeoJSON goes to ``endpoints_output``.
         """
         today = date.today()
         from_date = from_date or (today - timedelta(days=90)).isoformat()
@@ -207,12 +222,14 @@ class DataAcquisition:
         validate_inputs(bbox, start, end, from_date, to_date, resolution, cloud_cover)
 
         output_dir = Path(output)
+        endpoint_path = Path(endpoints_output)
         output_dir.mkdir(parents=True, exist_ok=True)
+        endpoint_path.parent.mkdir(parents=True, exist_ok=True)
         paths = {
             "sentinel2": output_dir / "sentinel2_l2a.tif",
             "sentinel1": output_dir / "sentinel1_grd.tif",
-            "dem": output_dir / "copernicus_dem_glo30.tif",
-            "road_endpoints": output_dir / "road_endpoints.geojson",
+            "dem": output_dir / "copernicus_dem_glo90.tif",
+            "road_endpoints": endpoint_path,
         }
         self.download_rasters(bbox, paths["dem"], paths["sentinel2"], paths["sentinel1"],
                               from_date, to_date, resolution, cloud_cover)
@@ -250,6 +267,7 @@ def main() -> int:
             bbox=args.bbox, start=args.start, end=args.end,
             from_date=args.from_date, to_date=args.to_date,
             resolution=args.resolution, cloud_cover=args.cloud_cover, output=args.output,
+            endpoints_output=args.endpoints_output,
         )
         for path in paths.values():
             print(f"Saved {path}")

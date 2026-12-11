@@ -13,9 +13,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Plan a least-cost road corridor from the acquired terrain rasters."
     )
-    parser.add_argument("--dem", type=Path, default=PROJECT_ROOT / "data" / "copernicus_dem_glo30.tif")
+    parser.add_argument("--dem", type=Path, default=PROJECT_ROOT / "data" / "copernicus_dem_glo90.tif")
     parser.add_argument("--sentinel2", type=Path, default=PROJECT_ROOT / "data" / "sentinel2_l2a.tif")
-    parser.add_argument("--endpoints", type=Path, default=PROJECT_ROOT / "data" / "road_endpoints.geojson")
+    parser.add_argument(
+        "--endpoints",
+        type=Path,
+        default=PROJECT_ROOT / "route_planning" / "input" / "road_endpoints.geojson",
+    )
     parser.add_argument(
         "--output",
         type=Path,

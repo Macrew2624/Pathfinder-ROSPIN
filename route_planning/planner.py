@@ -20,9 +20,9 @@ from .strategies.registry import available_strategies
 
 
 def plan_route(
-        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo30.tif",
+        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo90.tif",
         sentinel2_path: Path | str = PROJECT_ROOT / "data" / "sentinel2_l2a.tif",
-        endpoints_path: Path | str = PROJECT_ROOT / "data" / "road_endpoints.geojson",
+        endpoints_path: Path | str = PROJECT_ROOT / "route_planning" / "input" / "road_endpoints.geojson",
         output_path: Path | str = PROJECT_ROOT / "route_planning" / "output" / "planned_route.geojson",
         strategy_name: str = "astar",
         config: PlanningConfig | None = None,
@@ -40,7 +40,7 @@ def plan_route(
 
 def plan_route_from_endpoints(
         start_lonlat, end_lonlat,
-        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo30.tif",
+        dem_path: Path | str = PROJECT_ROOT / "data" / "copernicus_dem_glo90.tif",
         sentinel2_path: Path | str = PROJECT_ROOT / "data" / "sentinel2_l2a.tif",
         output_path: Path | str = PROJECT_ROOT / "route_planning" / "output" / "planned_route.geojson",
         strategy_name: str = "astar",
@@ -71,11 +71,18 @@ def plan_route_from_endpoints(
 
         weighted_cost, length_m = _path_metrics(path_rc, costs, dem.res)
         output_geometry = _path_to_wgs84(path_rc, dem, start_lonlat, end_lonlat)
+        profile, elevation_gain_m, max_slope_deg, avg_slope_deg = _sample_route_profile(
+            path_rc, dem, sentinel2, output_geometry
+        )
         result = RouteResult(
             path_rc=path_rc,
             strategy=strategy.name,
             weighted_cost=weighted_cost,
             length_m=length_m,
+            elevation_gain_m=elevation_gain_m,
+            max_slope_deg=max_slope_deg,
+            avg_slope_deg=avg_slope_deg,
+            profile=tuple(profile),
         )
 
     _write_route(Path(output_path), output_geometry, result, config)
@@ -210,6 +217,74 @@ def _path_metrics(
     return weighted_cost, length_m
 
 
+_SCL_LABELS = {
+    0: "No data",
+    1: "Saturated or defective",
+    2: "Dark area",
+    3: "Cloud shadow",
+    4: "Vegetation",
+    5: "Bare or built surface",
+    6: "Water",
+    7: "Unclassified",
+    8: "Cloud",
+    9: "Cloud",
+    10: "Cirrus",
+    11: "Snow or ice",
+}
+
+
+def _sample_route_profile(
+        path_rc: np.ndarray,
+        dem: rasterio.io.DatasetReader,
+        sentinel2: rasterio.io.DatasetReader,
+        coordinates: list[list[float]],
+) -> tuple[list[dict[str, object]], float, float, float]:
+    """Sample elevation and SCL along the selected path and summarize its grades."""
+    elevations = dem.read(1)
+    scl = sentinel2.read(7)
+    x_resolution, y_resolution = abs(dem.res[0]), abs(dem.res[1])
+    profile: list[dict[str, object]] = []
+    distance_m = 0.0
+    elevation_gain_m = 0.0
+    segment_slopes: list[float] = []
+    previous_elevation: float | None = None
+    previous_cell: tuple[int, int] | None = None
+
+    for index, cell in enumerate(path_rc):
+        row, col = int(cell[0]), int(cell[1])
+        elevation = float(elevations[row, col])
+        if previous_cell is None or previous_elevation is None:
+            slope_deg = 0.0
+        else:
+            row_delta = row - previous_cell[0]
+            col_delta = col - previous_cell[1]
+            step_length = math.hypot(row_delta * y_resolution, col_delta * x_resolution)
+            elevation_delta = elevation - previous_elevation
+            if elevation_delta > 0:
+                elevation_gain_m += elevation_delta
+            slope_deg = math.degrees(math.atan2(abs(elevation_delta), step_length)) if step_length else 0.0
+            distance_m += step_length
+            segment_slopes.append(slope_deg)
+
+        scl_class = int(scl[row, col])
+        profile.append({
+            "dist_m": round(distance_m, 2),
+            "elevation_m": round(elevation, 2),
+            "slope_deg": round(slope_deg, 2),
+            "land_cover": _SCL_LABELS.get(scl_class, "Unknown"),
+            "coord": coordinates[index],
+        })
+        previous_elevation = elevation
+        previous_cell = (row, col)
+
+    return (
+        profile,
+        elevation_gain_m,
+        max(segment_slopes, default=0.0),
+        sum(segment_slopes) / len(segment_slopes) if segment_slopes else 0.0,
+    )
+
+
 def _path_to_wgs84(
         path_rc: np.ndarray,
         dem: rasterio.io.DatasetReader,
@@ -247,6 +322,10 @@ def _write_route(
             "strategy": result.strategy,
             "length_m": round(result.length_m, 2),
             "weighted_cost": round(result.weighted_cost, 2),
+            "elevation_gain_m": round(result.elevation_gain_m, 2),
+            "max_slope_deg": round(result.max_slope_deg, 2),
+            "avg_slope_deg": round(result.avg_slope_deg, 2),
+            "profile": result.profile,
             "max_slope_degrees": config.max_slope_degrees,
             "slope_cost_weight": config.slope_cost_weight,
             "impassable_scl_classes": sorted(config.impassable_scl_classes),

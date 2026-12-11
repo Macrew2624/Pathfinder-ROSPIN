@@ -167,6 +167,18 @@ Call only after the status is `completed`. The response is a GeoJSON Feature wit
     "strategy": "astar",
     "length_m": 18432.6,
     "weighted_cost": 20511.43,
+    "elevation_gain_m": 428.7,
+    "max_slope_deg": 8.2,
+    "avg_slope_deg": 2.4,
+    "profile": [
+      {
+        "dist_m": 0,
+        "elevation_m": 612.4,
+        "slope_deg": 0,
+        "land_cover": "Vegetation",
+        "coord": [24.94, 45.84]
+      }
+    ],
     "max_slope_degrees": 10,
     "slope_cost_weight": 3,
     "impassable_scl_classes": [6]
@@ -179,6 +191,8 @@ Call only after the status is `completed`. The response is a GeoJSON Feature wit
 ```
 
 The coordinate array above is abbreviated. The actual result contains the full path. The returned `result_url` is relative to the API base URL; construct the full URL from the configured base URL.
+
+The `profile` array contains a DEM elevation sample for each route cell, with cumulative distance, segment slope, SCL-derived land-cover label, and WGS84 coordinate. The frontend uses these samples for the elevation chart and the elevation/slope summary metrics.
 
 ## HTTP errors
 

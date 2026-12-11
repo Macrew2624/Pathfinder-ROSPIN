@@ -11,8 +11,8 @@ with rasterio.open("../data/sentinel2_l2a.tif") as src:
     valid = src.read(8) == 1 # Boolean mask
     print(blue, scl, valid)
 
-with rasterio.open("../data/copernicus_dem_glo30.tif") as src2:
-    print("copernicus_dem_glo30.tif")
+with rasterio.open("../data/copernicus_dem_glo90.tif") as src2:
+    print("copernicus_dem_glo90.tif")
     print(src2.crs)
     print(src2.bounds)
     print(src2.res)
