@@ -1,4 +1,5 @@
 import type {
+  ElevationSample,
   JobProgressResponse,
   MissionRequestPayload,
   MissionResultResponse,
@@ -165,7 +166,15 @@ export const missionApi = {
     if (IS_MOCK_MODE) return mockMissionApi.getJobResults(jobId)
     const data = await requestJson<{
       type: 'Feature'
-      properties: { strategy?: string; length_m?: number; weighted_cost?: number }
+      properties: {
+        strategy?: string
+        length_m?: number
+        weighted_cost?: number
+        elevation_gain_m?: number
+        max_slope_deg?: number
+        avg_slope_deg?: number
+        profile?: ElevationSample[]
+      }
       geometry: { type: 'LineString'; coordinates: [number, number][] }
     }>(`/api/jobs/${encodeURIComponent(jobId)}/result`)
     const payload = submittedPayloads.get(jobId)
@@ -173,6 +182,7 @@ export const missionApi = {
     submittedPayloads.delete(jobId)
     const feature = data as MissionResultResponse['routes'][number]['geojson']
     const lengthKm = Number(data.properties.length_m ?? 0) / 1000
+    const profile = Array.isArray(data.properties.profile) ? data.properties.profile : []
     const [lon1, lat1] = payload.start
     const [lon2, lat2] = payload.end
     const toRadians = (degrees: number) => degrees * Math.PI / 180
@@ -202,13 +212,13 @@ export const missionApi = {
           metrics: {
             length_km: lengthKm,
             straight_line_km: straightLineKm,
-            elevation_gain_m: 0,
-            max_slope_deg: 0,
-            avg_slope_deg: 0,
+            elevation_gain_m: Number(data.properties.elevation_gain_m ?? 0),
+            max_slope_deg: Number(data.properties.max_slope_deg ?? 0),
+            avg_slope_deg: Number(data.properties.avg_slope_deg ?? 0),
             cost_score: Number(data.properties.weighted_cost ?? 0),
             forest_overlap_pct: 0,
           },
-          profile: [],
+          profile,
         },
       ],
       convergence: [],
