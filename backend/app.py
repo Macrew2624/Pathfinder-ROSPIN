@@ -96,6 +96,7 @@ def _run_job(job_id: str, request: RouteJobRequest) -> None:
             resolution=request.resolution,
             cloud_cover=request.cloud_cover,
             output=data_dir,
+            endpoints_output=job_dir / "road_endpoints.geojson",
         )
 
         _set_job(job_id, message="Planning route.")

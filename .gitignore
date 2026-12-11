@@ -1,28 +1,23 @@
+Environment variables
 
-# Environment variables
-.env
-.env.*
-!.env.example
+.env .env.* !.env.example
 
-# Python virtual environments
-.venv/
-venv/
-**/.venv/
-**/venv/
+Python virtual environments
 
-# Python cache
-__pycache__/
-*.py[cod]
+.venv/ venv/ **/.venv/ **/venv/
 
-# Data and generated files
-data/
-*.tif
-*.tiff
-route_planning/output/
+Python cache
 
-# IDE
-.idea/
-.vscode/
+pycache/ *.py[cod]
 
-# OS files
+Data and generated files
+
+data/ *.tif *.tiff route_planning/output/ route_planning/input/road_endpoints.geojson
+
+IDE
+
+.idea/ .vscode/
+
+OS files
+
 .DS_Store

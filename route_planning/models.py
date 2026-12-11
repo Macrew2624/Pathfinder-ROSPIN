@@ -36,6 +36,10 @@ class RouteResult:
     strategy: str
     weighted_cost: float
     length_m: float
+    elevation_gain_m: float = 0.0
+    max_slope_deg: float = 0.0
+    avg_slope_deg: float = 0.0
+    profile: tuple[dict[str, object], ...] = ()
 
 
 @dataclass(frozen=True)
