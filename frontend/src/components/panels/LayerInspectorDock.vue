@@ -43,7 +43,6 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
   <aside
     class="fixed top-[88px] right-4 z-20 w-[278px] max-w-[calc(100vw-2rem)] rounded-2xl glass-panel overflow-hidden pointer-events-auto transition-all duration-300"
   >
-    <!-- Header (full-width clickable toggle) -->
     <button
       type="button"
       :aria-expanded="mapStore.isLayerDockExpanded"
@@ -65,9 +64,8 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
 
     <div
       v-if="mapStore.isLayerDockExpanded"
-      class="p-3.5 space-y-3 max-h-[calc(100vh-235px)] overflow-y-auto"
+      class="p-3.5 pb-4 space-y-3 max-h-[calc(100dvh-295px)] overflow-y-auto"
     >
-      <!-- Basemap Switcher -->
       <div class="space-y-1.5">
         <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
           Base Map
@@ -103,7 +101,6 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
         </div>
       </div>
 
-      <!-- Copernicus & Cost Overlays -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -120,7 +117,6 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
           </span>
         </div>
 
-        <!-- Empty state before first run -->
         <div
           v-if="!mapStore.layers.length"
           class="p-3 rounded-xl bg-slate-900/55 border border-dashed border-slate-700/80 text-center space-y-1"
@@ -131,7 +127,6 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
           </p>
         </div>
 
-        <!-- Layer Cards -->
         <div v-else class="space-y-2">
           <div
             v-for="layer in mapStore.layers"
@@ -170,7 +165,9 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
                 </span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <p class="text-xs font-medium text-slate-100 truncate">{{ layer.label }}</p>
+                    <p :title="layer.label" class="text-xs font-medium text-slate-100 truncate">
+                      {{ layer.label }}
+                    </p>
                     <span
                       v-if="getSwipeSide(layer.key)"
                       class="px-1 py-0.5 rounded text-[9px] font-mono font-semibold shrink-0"
@@ -183,7 +180,9 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
                       {{ getSwipeSide(layer.key) }}
                     </span>
                   </div>
-                  <p class="text-[10px] font-mono text-slate-400 truncate">{{ layer.sensor }}</p>
+                  <p :title="layer.sensor" class="text-[10px] font-mono text-slate-400 truncate">
+                    {{ layer.sensor }}
+                  </p>
                 </div>
               </button>
 
@@ -197,7 +196,6 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
               </button>
             </div>
 
-            <!-- Sensor description tooltip -->
             <p
               v-if="activeTooltipKey === layer.key"
               class="mt-2 text-[11px] text-slate-300 bg-slate-950/80 border border-slate-800 rounded-lg p-2 leading-relaxed"
@@ -205,7 +203,6 @@ function isLayerActive(key: RasterLayerKey, visible: boolean): boolean {
               {{ layer.description }}
             </p>
 
-            <!-- Color gradient legend & opacity slider when active -->
             <div
               v-if="isLayerActive(layer.key, layer.visible)"
               class="mt-2.5 pt-2 border-t border-slate-800/80 space-y-2"

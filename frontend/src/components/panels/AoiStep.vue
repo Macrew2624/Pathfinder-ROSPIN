@@ -76,8 +76,7 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <!-- Interactive map tools -->
+  <div class="space-y-3">
     <div class="space-y-2">
       <div class="flex items-center justify-between">
         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -154,15 +153,14 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
       </p>
     </div>
 
-    <!-- Endpoints WGS84 inputs -->
-    <div class="space-y-2.5">
+    <div class="space-y-2">
       <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
         Route Endpoints (WGS84)
       </span>
 
       <div class="grid grid-cols-2 gap-2">
         <div
-          class="p-2.5 rounded-xl bg-slate-900/65 border space-y-1.5"
+          class="p-2 rounded-xl bg-slate-900/65 border space-y-1.5"
           :class="missionStore.validation.errors.start ? 'border-rose-500/60' : 'border-slate-800'"
         >
           <div class="flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
@@ -200,7 +198,7 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
         </div>
 
         <div
-          class="p-2.5 rounded-xl bg-slate-900/65 border space-y-1.5"
+          class="p-2 rounded-xl bg-slate-900/65 border space-y-1.5"
           :class="missionStore.validation.errors.end ? 'border-rose-500/60' : 'border-slate-800'"
         >
           <div class="flex items-center gap-1.5 text-[11px] font-medium text-rose-400">
@@ -239,14 +237,13 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
       </div>
     </div>
 
-    <!-- BBOX coordinates -->
-    <div class="space-y-2">
+    <div class="space-y-1.5">
       <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
         Bounding Box (W · S · E · N)
       </span>
       <div class="grid grid-cols-2 gap-1.5">
         <label
-          class="flex items-center justify-between bg-slate-900/65 border rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-slate-400"
+          class="flex items-center justify-between bg-slate-900/65 border rounded-lg px-2.5 py-1 text-[10px] font-mono text-slate-400"
           :class="missionStore.validation.errors.bbox ? 'border-rose-500/60' : 'border-slate-800'"
         >
           <span>W</span>
@@ -261,7 +258,7 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
           />
         </label>
         <label
-          class="flex items-center justify-between bg-slate-900/65 border rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-slate-400"
+          class="flex items-center justify-between bg-slate-900/65 border rounded-lg px-2.5 py-1 text-[10px] font-mono text-slate-400"
           :class="missionStore.validation.errors.bbox ? 'border-rose-500/60' : 'border-slate-800'"
         >
           <span>S</span>
@@ -276,7 +273,7 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
           />
         </label>
         <label
-          class="flex items-center justify-between bg-slate-900/65 border rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-slate-400"
+          class="flex items-center justify-between bg-slate-900/65 border rounded-lg px-2.5 py-1 text-[10px] font-mono text-slate-400"
           :class="missionStore.validation.errors.bbox ? 'border-rose-500/60' : 'border-slate-800'"
         >
           <span>E</span>
@@ -291,7 +288,7 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
           />
         </label>
         <label
-          class="flex items-center justify-between bg-slate-900/65 border rounded-lg px-2.5 py-1.5 text-[10px] font-mono text-slate-400"
+          class="flex items-center justify-between bg-slate-900/65 border rounded-lg px-2.5 py-1 text-[10px] font-mono text-slate-400"
           :class="missionStore.validation.errors.bbox ? 'border-rose-500/60' : 'border-slate-800'"
         >
           <span>N</span>
@@ -308,10 +305,9 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
       </div>
     </div>
 
-    <!-- Live UTM Raster Footprint Preview -->
     <div
       v-if="missionStore.rasterEstimate"
-      class="p-3 rounded-xl bg-slate-900/75 border border-slate-800 space-y-2"
+      class="p-2.5 rounded-xl bg-slate-900/75 border border-slate-800 space-y-1.5"
     >
       <div class="flex items-center justify-between text-[11px]">
         <span class="text-slate-400 font-medium">Estimated GeoTIFF Grid</span>
@@ -331,24 +327,23 @@ function updateBbox(index: 0 | 1 | 2 | 3, event: Event) {
           >
             {{ missionStore.rasterEstimate.widthPx }}×{{ missionStore.rasterEstimate.heightPx }}
           </div>
-          <div class="text-[9px] text-slate-500 uppercase">Pixels</div>
+          <div class="text-[9px] text-slate-400 uppercase">Pixels</div>
         </div>
         <div class="p-1.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
           <div class="text-xs font-semibold text-slate-100 tabular-nums">
             {{ missionStore.rasterEstimate.areaKm2.toFixed(1) }}
           </div>
-          <div class="text-[9px] text-slate-500 uppercase">Area km²</div>
+          <div class="text-[9px] text-slate-400 uppercase">Area km²</div>
         </div>
         <div class="p-1.5 rounded-lg bg-slate-950/70 border border-slate-800/80">
           <div class="text-xs font-semibold text-slate-100 tabular-nums">
             {{ missionStore.rasterEstimate.straightLineKm?.toFixed(1) ?? '—' }}
           </div>
-          <div class="text-[9px] text-slate-500 uppercase">Direct km</div>
+          <div class="text-[9px] text-slate-400 uppercase">Direct km</div>
         </div>
       </div>
     </div>
 
-    <!-- Validation errors & warnings -->
     <div v-if="aoiErrors.length" class="space-y-1.5">
       <div
         v-for="item in aoiErrors"

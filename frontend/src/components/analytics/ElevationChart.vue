@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import * as echarts from 'echarts'
 import { Mountain } from 'lucide-vue-next'
 import { useMapStore } from '@/stores/useMapStore'
 import { useMissionStore } from '@/stores/useMissionStore'
+import { echarts, type EChartsInstance } from '@/utils/echarts'
 
 const mapStore = useMapStore()
 const missionStore = useMissionStore()
 
 const chartEl = ref<HTMLDivElement | null>(null)
-let chart: echarts.ECharts | null = null
+let chart: EChartsInstance | null = null
 let resizeObserver: ResizeObserver | null = null
 
 const hasProfile = computed(
@@ -58,10 +58,12 @@ function renderChart() {
   const slopes = profile.map((p) => p.slope_deg)
   const minElev = Math.floor(Math.min(...elevations) / 20) * 20 - 20
   const routeColor = route.color || '#06B6D4'
+  const slopeColor = '#F43F5E'
 
   chart.setOption(
     {
       backgroundColor: 'transparent',
+      color: [routeColor, slopeColor],
       animationDuration: 400,
       grid: { top: 34, right: 56, bottom: 26, left: 52 },
       tooltip: {
@@ -107,7 +109,7 @@ function renderChart() {
           color: '#94A3B8',
           fontFamily: 'JetBrains Mono, monospace',
           fontSize: 10,
-          formatter: '{value} km',
+          formatter: (value: string) => `${Number(value).toFixed(1)} km`,
         },
       },
       yAxis: [
@@ -135,6 +137,7 @@ function renderChart() {
           yAxisIndex: 0,
           smooth: 0.25,
           showSymbol: false,
+          itemStyle: { color: routeColor },
           lineStyle: { color: routeColor, width: 2.5 },
           areaStyle: {
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
@@ -150,7 +153,8 @@ function renderChart() {
           yAxisIndex: 1,
           smooth: 0.2,
           showSymbol: false,
-          lineStyle: { color: '#F43F5E', width: 1.5, type: 'dashed' },
+          itemStyle: { color: slopeColor },
+          lineStyle: { color: slopeColor, width: 1.5, type: 'dashed' },
           data: slopes,
         },
       ],

@@ -50,7 +50,6 @@ function jumpToFirstErrorTab() {
 </script>
 
 <template>
-  <!-- Re-open button when collapsed -->
   <button
     v-if="!mapStore.isMissionPanelOpen"
     type="button"
@@ -63,7 +62,6 @@ function jumpToFirstErrorTab() {
     <ChevronRight class="w-3.5 h-3.5 text-slate-400" />
   </button>
 
-  <!-- Main Mission Control Sidebar -->
   <aside
     :inert="!mapStore.isMissionPanelOpen"
     :aria-hidden="!mapStore.isMissionPanelOpen"
@@ -74,7 +72,6 @@ function jumpToFirstErrorTab() {
         : '-translate-x-[400px] pointer-events-none'
     "
   >
-    <!-- Header + Stepper Tabs -->
     <div class="px-4 pt-3.5 pb-3 border-b border-slate-400/15 space-y-3">
       <div class="flex items-center justify-between">
         <div>
@@ -119,15 +116,13 @@ function jumpToFirstErrorTab() {
       </div>
     </div>
 
-    <!-- Scrollable Body -->
-    <div class="flex-1 overflow-y-auto p-4">
+    <div class="flex-1 overflow-y-auto p-3.5">
       <AoiStep v-if="activeTab === 'aoi'" />
       <SatelliteStep v-else-if="activeTab === 'satellite'" />
       <WeightsStep v-else />
     </div>
 
-    <!-- Fixed Footer CTA -->
-    <div class="p-4 border-t border-slate-400/15 bg-slate-950/65 space-y-2.5">
+    <div class="p-3.5 border-t border-slate-400/15 bg-slate-950/65 space-y-2">
       <div class="flex items-center justify-between text-[11px] font-mono">
         <span v-if="missionStore.validation.isValid" class="text-slate-400">
           Inputs valid · Ready

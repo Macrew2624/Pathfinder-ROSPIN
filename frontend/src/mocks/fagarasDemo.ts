@@ -19,8 +19,8 @@ export const PRESET_SCENARIOS: PresetScenario[] = [
   {
     id: 'fagaras-default',
     name: 'Făgăraș Foothills',
-    region: 'Brașov · README Default',
-    description: 'Default AOI from data_acquisition/obtain_data.py across mixed foothills and forest.',
+    region: 'Brașov · Default',
+    description: 'Mixed foothills and forest corridor across the Făgăraș region.',
     bbox: [24.9, 45.8, 25.1, 46.0],
     start: [24.94, 45.84],
     end: [25.06, 45.96],

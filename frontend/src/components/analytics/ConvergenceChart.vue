@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import * as echarts from 'echarts'
 import { Activity, TrendingDown } from 'lucide-vue-next'
 import { useMissionStore } from '@/stores/useMissionStore'
+import { echarts, type EChartsInstance } from '@/utils/echarts'
 
 const missionStore = useMissionStore()
 const chartEl = ref<HTMLDivElement | null>(null)
-let chart: echarts.ECharts | null = null
+let chart: EChartsInstance | null = null
 let resizeObserver: ResizeObserver | null = null
 
 const convergence = computed(() => missionStore.results?.convergence ?? [])
@@ -41,6 +41,7 @@ function renderChart() {
   chart.setOption(
     {
       backgroundColor: 'transparent',
+      color: ['#06B6D4', '#94A3B8'],
       animationDuration: 450,
       grid: { top: 30, right: 20, bottom: 26, left: 52 },
       tooltip: {
@@ -90,6 +91,7 @@ function renderChart() {
           type: 'line',
           smooth: 0.2,
           showSymbol: false,
+          itemStyle: { color: '#06B6D4' },
           lineStyle: { color: '#06B6D4', width: 2.5 },
           areaStyle: {
             color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
@@ -104,6 +106,7 @@ function renderChart() {
           type: 'line',
           smooth: 0.2,
           showSymbol: false,
+          itemStyle: { color: '#94A3B8' },
           lineStyle: { color: '#94A3B8', width: 1.5, type: 'dotted' },
           data: pts.map((p) => p.avg_cost),
         },
